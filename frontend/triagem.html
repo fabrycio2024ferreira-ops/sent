@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triagem Hospitalar</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+            padding:20px;
+        }
+
+        .container{
+            max-width:700px;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        input, select, textarea{
+            width:100%;
+            padding:10px;
+            margin:8px 0;
+            box-sizing:border-box;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            cursor:pointer;
+        }
+
+        #resultado{
+            margin-top:15px;
+            font-weight:bold;
+            text-align:center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h2>Triagem Hospitalar</h2>
+
+        <input id="nome" type="text" placeholder="Nome do paciente">
+
+        <select id="sintomas">
+            <option value="">Selecione o sintoma</option>
+            <option value="dor_leve">Dor leve</option>
+            <option value="resfriado">Resfriado</option>
+            <option value="febre">Febre</option>
+            <option value="tosse">Tosse</option>
+            <option value="dor_cabeca">Dor de cabeça</option>
+            <option value="dor_garganta">Dor de garganta</option>
+            <option value="nausea">Náusea</option>
+            <option value="vomito">Vômito</option>
+            <option value="diarreia">Diarreia</option>
+            <option value="fadiga">Fadiga</option>
+            <option value="tontura">Tontura</option>
+            <option value="falta_ar">Falta de ar</option>
+        </select>
+
+        <input
+            id="temp"
+            type="number"
+            step="0.1"
+            placeholder="Temperatura">
+
+        <input
+            id="alergia"
+            type="text"
+            placeholder="Alergias">
+
+        <textarea
+            id="observacao"
+            rows="4"
+            placeholder="Observações"></textarea>
+
+        <button onclick="salvar()">
+            Salvar Triagem
+        </button>
+
+        <div id="resultado"></div>
+
+    </div>
+
+<script>
+
+function classificarRisco(sintoma, temperatura){
+
+    if(temperatura >= 39){
+        return "vermelho";
+    }
+
+    const sintomasAmarelos = [
+        "febre",
+        "vomito",
+        "diarreia"
+    ];
+
+    if(sintomasAmarelos.includes(sintoma)){
+        return "amarelo";
+    }
+
+    return "verde";
+}
+
+async function salvar(){
+
+    try{
+
+        const nome = document.getElementById("nome").value;
+        const sintoma = document.getElementById("sintomas").value;
+        const temperatura = Number(document.getElementById("temp").value);
+        const alergia = document.getElementById("alergia").value;
+        const observacao = document.getElementById("observacao").value;
+
+        if(!nome){
+            alert("Digite o nome do paciente");
+            return;
+        }
+
+        const risco = classificarRisco(
+            sintoma,
+            temperatura
+        );
+
+        const resposta = await fetch(
+            "http://localhost:3000/triagem",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    nome,
+                    sintoma,
+                    temperatura,
+                    alergia,
+                    observacao,
+                    risco
+                })
+            }
+        );
+
+        const dados = await resposta.json();
+
+        document.getElementById("resultado").innerHTML =
+            `Classificação: ${risco.toUpperCase()}`;
+
+        alert("Triagem salva com sucesso!");
+
+        console.log(dados);
+
+    }catch(error){
+
+        console.error(error);
+
+        alert("Erro ao salvar triagem");
+    }
+}
+
+</script>
+
+</body>
+</html>
